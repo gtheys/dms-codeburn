@@ -4,7 +4,7 @@ Monitor AI coding assistant token usage and costs from your DankBar — a port o
 [CodeBurn GNOME extension](https://github.com/getagentseal/codeburn) to
 [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell).
 
-![icon](icons/codeburn-symbolic.svg)
+![CodeBurn popup dashboard](docs/screenshot.png)
 
 ## Features
 
