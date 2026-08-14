@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# run-in-terminal <command...> — runs a command in a detected terminal and
+# keeps it open until a keypress (GNOME extension hardcoded gnome-terminal;
+# DMS runs on many compositors, so detect instead). $TERMINAL overrides.
+set -u
+
+# AIDEV-NOTE: same augmented PATH as get-codeburn-usage — the spawned
+# login shell sources bash profile, not the user's zshrc, so npm-prefix
+# bin dirs would otherwise be missing inside the terminal.
+export PATH="/usr/local/bin:$HOME/.local/bin:$HOME/.npm-global/bin:$HOME/.local/share/npm/bin:$HOME/.volta/bin:$HOME/.bun/bin:$HOME/.cargo/bin:$HOME/.asdf/shims:$HOME/.local/share/fnm/aliases/default/bin:$HOME/.local/share/pnpm:$PATH"
+
+cmd="export PATH='$PATH'; $*; echo; read -n 1 -s -r -p 'Press any key to close...'"
+
+term=""
+if [[ -n "${TERMINAL:-}" ]] && command -v "$TERMINAL" >/dev/null 2>&1; then
+  term="$TERMINAL"
+elif command -v xdg-terminal-exec >/dev/null 2>&1; then
+  exec xdg-terminal-exec bash -lc "$cmd"
+else
+  for candidate in kgx gnome-terminal ghostty alacritty kitty foot wezterm xterm; do
+    if command -v "$candidate" >/dev/null 2>&1; then
+      term="$candidate"
+      break
+    fi
+  done
+fi
+
+if [[ -z "$term" ]]; then
+  echo "run-in-terminal: no terminal emulator found" >&2
+  exit 1
+fi
+
+# AIDEV-NOTE: command-passing syntax differs per terminal — alacritty
+# rejects a positional command ("unrecognized subcommand"), wezterm needs
+# `start --`, gnome-terminal/kgx use `--`.
+case "$(basename "$term")" in
+  gnome-terminal|kgx)      exec "$term" -- bash -lc "$cmd" ;;
+  alacritty|ghostty|xterm) exec "$term" -e bash -lc "$cmd" ;;
+  wezterm)                 exec "$term" start -- bash -lc "$cmd" ;;
+  kitty|foot|*)            exec "$term" bash -lc "$cmd" ;;
+esac

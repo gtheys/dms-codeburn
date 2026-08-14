@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# get-codeburn-usage <period> <provider> [cliPath]
+# Fetches CodeBurn menubar JSON. On success prints the payload unchanged.
+# On failure prints {"error":{"kind","message"}} — always exits 0 so the
+# widget can parse one stdout stream. Mirrors gnome/dataClient.js.
+set -u
+
+period="${1:-today}"
+provider="${2:-all}"
+cli_path="${3:-}"
+
+case "$period" in
+  today|week|30days|month|all) ;;
+  *) period="today" ;;
+esac
+
+# AIDEV-NOTE: safe-arg allowlist mirrors SAFE_ARG_RE in gnome/dataClient.js;
+# anything with shell metacharacters falls back to plain `codeburn`.
+if [[ -n "$cli_path" && "$cli_path" =~ ^[A-Za-z0-9\ ._/-]+$ ]]; then
+  read -r -a base <<< "$cli_path"
+else
+  base=("codeburn")
+fi
+
+# AIDEV-NOTE: augmented PATH mirrors buildAdditionalPaths() in dataClient.js
+# so npm-global/volta/bun/cargo/asdf/fnm/pnpm installs resolve from a
+# graphical session whose PATH lacks them. `~/.local/share/npm` added beyond
+# the GNOME list: common custom npm prefix (npm config get prefix).
+export PATH="/usr/local/bin:$HOME/.local/bin:$HOME/.npm-global/bin:$HOME/.local/share/npm/bin:$HOME/.volta/bin:$HOME/.bun/bin:$HOME/.cargo/bin:$HOME/.asdf/shims:$HOME/.local/share/fnm/aliases/default/bin:$HOME/.local/share/pnpm:$PATH"
+
+argv=("${base[@]}" status --format menubar-json --period "$period" --no-optimize)
+if [[ -n "$provider" && "$provider" != "all" ]]; then
+  argv+=(--provider "$provider")
+fi
+
+emit_error() {
+  jq -cn --arg kind "$1" --arg msg "$2" '{error:{kind:$kind,message:$msg}}'
+  exit 0
+}
+
+if ! command -v "${argv[0]}" >/dev/null 2>&1; then
+  emit_error "not-found" "CLI not found: ${argv[0]}"
+fi
+
+err_file="$(mktemp)"
+trap 'rm -f "$err_file"' EXIT
+
+out="$(timeout 15 "${argv[@]}" 2>"$err_file")"
+rc=$?
+
+if [[ $rc -eq 124 || $rc -eq 137 ]]; then
+  emit_error "timeout" "CLI timeout"
+fi
+if [[ $rc -ne 0 ]]; then
+  msg="$(tr -d '\n' < "$err_file" | head -c 200)"
+  emit_error "exit" "${msg:-CLI exited with error}"
+fi
+if [[ -z "${out// /}" ]]; then
+  emit_error "empty" "CLI returned empty output"
+fi
+if ! printf '%s' "$out" | jq -e '.current' >/dev/null 2>&1; then
+  emit_error "invalid-json" "CLI output missing 'current' payload"
+fi
+
+printf '%s\n' "$out"

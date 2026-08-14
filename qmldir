@@ -1,0 +1,3 @@
+# No local QML modules exported — the plugin is a single self-contained
+# component (CodeBurnWidget.qml) plus settings (CodeBurnSettings.qml),
+# both referenced by path from plugin.json.

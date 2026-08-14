@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# get-codeburn-providers — prints a JSON array of provider ids detected on
+# this machine. Mirrors _detectProviders()/PROVIDER_PATHS in
+# gnome/indicator.js (7 detectable providers; prefs lists more for disabling).
+set -eu
+
+home="$HOME"
+xdg_data="${XDG_DATA_HOME:-$home/.local/share}"
+
+out=()
+# AIDEV-NOTE: explicit return 0 — without it a missing path makes the
+# function return 1 and `set -e` kills the script at the call site.
+check() { [[ -e "$1" ]] && out+=("$2"); return 0; }
+
+check "$home/.claude/projects"                         claude
+check "$home/.codex/sessions"                          codex
+check "$home/.config/Cursor/User/globalStorage/state.vscdb" cursor
+check "$home/.copilot/session-state"                   copilot
+check "$home/.local/share/devin/cli"                   devin
+check "$home/.kimi/sessions"                           kimi
+check "$xdg_data/opencode"                             opencode
+check "$home/.pi/agent/sessions"                       pi
+
+if [[ ${#out[@]} -eq 0 ]]; then
+  printf '[]\n'
+else
+  printf '%s\n' "${out[@]}" | jq -R . | jq -sc .
+fi

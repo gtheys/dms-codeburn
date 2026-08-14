@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# set-codeburn-currency <code> [cliPath] — persists the selected currency
+# through the CLI (`codeburn currency <code>`), same as the GNOME extension.
+set -u
+
+code="${1:-USD}"
+cli_path="${2:-}"
+
+if [[ -n "$cli_path" && "$cli_path" =~ ^[A-Za-z0-9\ ._/-]+$ ]]; then
+  read -r -a base <<< "$cli_path"
+else
+  base=("codeburn")
+fi
+
+export PATH="/usr/local/bin:$HOME/.local/bin:$HOME/.npm-global/bin:$HOME/.local/share/npm/bin:$HOME/.volta/bin:$HOME/.bun/bin:$HOME/.cargo/bin:$HOME/.asdf/shims:$HOME/.local/share/fnm/aliases/default/bin:$HOME/.local/share/pnpm:$PATH"
+
+command -v "${base[0]}" >/dev/null 2>&1 || exit 0
+exec "${base[@]}" currency "$code" >/dev/null 2>&1

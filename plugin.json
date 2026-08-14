@@ -1,0 +1,25 @@
+{
+  "id": "codeburn",
+  "name": "CodeBurn",
+  "description": "AI coding assistant token usage and cost tracker — pill and dashboard for DankBar",
+  "version": "0.1.0",
+  "author": "getagentseal",
+  "icon": "local_fire_department",
+  "type": "widget",
+  "capabilities": [
+    "dankbar-widget",
+    "process"
+  ],
+  "component": "./CodeBurnWidget.qml",
+  "settings": "./CodeBurnSettings.qml",
+  "requires": [
+    "bash",
+    "jq"
+  ],
+  "permissions": [
+    "process",
+    "settings_read",
+    "settings_write"
+  ],
+  "requires_dms": ">=1.2.0"
+}
