@@ -5,6 +5,7 @@ import qs.Common
 import qs.Services
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 
 // AIDEV-NOTE: Direct port of codeburn/gnome/indicator.js. Property and
 // function names mirror the GNOME source (_refresh → refresh, _fmt → fmtCost)
@@ -976,26 +977,26 @@ PluginComponent {
                     spacing: Theme.spacingS
                     height: 40
 
-                    DankButton {
+                    DButton {
                         text: root.currencyCode + " ⌄"
                         buttonHeight: 32
                         anchors.verticalCenter: parent.verticalCenter
                         onClicked: root.currencyPickerOpen = !root.currencyPickerOpen
                     }
-                    DankButton {
+                    DButton {
                         iconName: "refresh"
                         text: "Refresh"
                         buttonHeight: 32
                         anchors.verticalCenter: parent.verticalCenter
                         onClicked: root.refresh(true)
                     }
-                    DankButton {
+                    DButton {
                         text: "Full Report"
                         buttonHeight: 32
                         anchors.verticalCenter: parent.verticalCenter
                         onClicked: Quickshell.execDetached(["bash", root.terminalScript, root.resolvedCliBase() + " report --period " + root.period + " --provider " + root.provider])
                     }
-                    DankActionButton {
+                    DActionButton {
                         iconName: "settings"
                         buttonSize: 32
                         anchors.verticalCenter: parent.verticalCenter
